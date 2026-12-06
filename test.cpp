@@ -35,6 +35,28 @@ std::string captureBookDetails(const Book& book) {
     return output.str();
 }
 
+// Prints one invalid-input check. PASS only when the value is rejected.
+// Returns 1 when the invalid value is accepted or cannot be checked.
+int showInvalidCheck(const std::string& label,
+                     const std::string& input,
+                     const std::string& actual,
+                     bool rejected) {
+    std::cout << label << std::endl;
+    std::cout << "Input: " << input << std::endl;
+    std::cout << "Expected: Rejected" << std::endl;
+    std::cout << "Actual: " << actual << std::endl;
+
+    if (rejected) {
+        std::cout << "Result: PASS" << std::endl;
+        std::cout << std::endl;
+        return 0;
+    }
+
+    std::cout << "Result: FAIL" << std::endl;
+    std::cout << std::endl;
+    return 1;
+}
+
 // Prints the expected value, the value read from the book, and PASS or FAIL.
 // Returns 1 when the values are different.
 int showCheck(const std::string& attribute,
@@ -143,7 +165,44 @@ int main() {
         books[index].displayBookDetails();
     }
 
-    if (failedChecks == 0) {
+    // Same three books, with one invalid attribute on each book.
+    std::cout << std::endl;
+    std::cout << "Test 2: Incorrect Book Information Initialisation" << std::endl;
+    std::cout << std::endl;
+
+    int test2Failures = 0;
+    Book invalidBooks[TEST_BOOK_COUNT];
+    for (int index = 0; index < TEST_BOOK_COUNT; ++index) {
+        invalidBooks[index].setBookDetails(titles[index], authors[index],
+                                           isbns[index], datesAdded[index]);
+    }
+
+    invalidBooks[0].setBookDetails("", authors[0], isbns[0], datesAdded[0]);
+    invalidBooks[1].setBookDetails(titles[1], authors[1], "ABC123", datesAdded[1]);
+    invalidBooks[2].setBookDetails(titles[2], authors[2], isbns[2], "2024-99-99");
+
+    std::string storedTitle = valueAfterLabel(captureBookDetails(invalidBooks[0]), "Title");
+    bool titleRejected = storedTitle != "";
+    test2Failures += showInvalidCheck("Book 1 Title", "\"\"",
+                                      titleRejected ? "Rejected" : "Accepted",
+                                      titleRejected);
+
+    bool isbnRejected = invalidBooks[1].getISBN() != "ABC123";
+    test2Failures += showInvalidCheck("Book 2 ISBN", "ABC123",
+                                      isbnRejected ? "Rejected" : "Accepted",
+                                      isbnRejected);
+
+    // dateAdd is private, so this test cannot see a rejected date.
+    test2Failures += showInvalidCheck("Book 3 DateAdd", "2024-99-99",
+                                      "not accessible", false);
+
+    if (test2Failures == 0) {
+        std::cout << "Test 2 result: PASS" << std::endl;
+    } else {
+        std::cout << "Test 2 result: FAIL" << std::endl;
+    }
+
+    if (failedChecks == 0 && test2Failures == 0) {
         return 0;
     }
     return 1;
