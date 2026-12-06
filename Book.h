@@ -9,35 +9,36 @@ private:
     std::string title;
     std::string author;
     std::string ISBN;
-    bool availability;   // true = available, false = borrowed
-    std::string dateAdd; // date the book was added (YYYY-MM-DD)
+    bool availability;
+    std::string dateAdd;
+
+    // Input validation functions.
+    static bool isValidISBN(const std::string& isbn);
+    static bool isValidDate(const std::string& date);
 
 public:
-    // Creates an empty, available book.
     Book();
 
-    // Stores the details of a book. New books start as available.
+    // Stores book details only when the information is valid.
     void setBookDetails(const std::string& bookTitle,
                         const std::string& bookAuthor,
                         const std::string& bookISBN,
                         const std::string& bookDateAdd);
 
-    // Prints title, author, ISBN, and availability.
+    // Prints all book details.
     void displayBookDetails() const;
 
-    // Borrows the book when it is available.
-    // Returns true on success, false if it is already borrowed.
     bool borrowBook();
 
-    // Marks a borrowed book as available again.
-    // Returns true on success, false if the book was not borrowed.
     bool returnBook();
 
-    // Sorts an array of books by ISBN (ascending).
+    // Sorts books by ISBN in ascending order.
     static void sortBookData(Book books[], int count);
 
-    // Used by the main program to search for a book.
     std::string getISBN() const;
+
+    // Returns the stored date.
+    std::string getDateAdd() const;
 };
 
 #endif

@@ -106,6 +106,7 @@ int runSortingTest(const std::string& testName,
     printISBNOrder(books, count);
 
     std::cout << "Expected: ";
+
     for (int index = 0; index < count; ++index) {
         std::cout << expected[index];
 
@@ -113,6 +114,7 @@ int runSortingTest(const std::string& testName,
             std::cout << ", ";
         }
     }
+
     std::cout << std::endl;
 
     bool passed = true;
@@ -136,6 +138,7 @@ int main() {
     std::cout << "   Library Management Tests" << std::endl;
     std::cout << "================================" << std::endl;
     std::cout << std::endl;
+
 
     // ========================================
     // Test 1: Correct Book Information
@@ -194,26 +197,10 @@ int main() {
 
     for (int index = 0; index < TEST_BOOK_COUNT; ++index) {
 
-        std::string details = captureBookDetails(books[index]);
-
         std::cout << std::endl;
         std::cout << "Book " << (index + 1) << std::endl;
 
-        std::cout << "Title: "
-                  << valueAfterLabel(details, "Title") << std::endl;
-
-        std::cout << "Author: "
-                  << valueAfterLabel(details, "Author") << std::endl;
-
-        std::cout << "ISBN: "
-                  << books[index].getISBN() << std::endl;
-
-        std::cout << "Availability: "
-                  << valueAfterLabel(details, "Availability")
-                  << std::endl;
-
-        // DateAdd cannot currently be accessed.
-        std::cout << "DateAdd: not accessible" << std::endl;
+        books[index].displayBookDetails();
     }
 
     std::cout << "\nCheck stored information:\n" << std::endl;
@@ -225,28 +212,34 @@ int main() {
         std::cout << "Book " << (index + 1) << std::endl;
 
         failedChecks += showCheck(
-            "Title", titles[index],
+            "Title",
+            titles[index],
             valueAfterLabel(details, "Title")
         );
 
         failedChecks += showCheck(
-            "Author", authors[index],
+            "Author",
+            authors[index],
             valueAfterLabel(details, "Author")
         );
 
         failedChecks += showCheck(
-            "ISBN", isbns[index],
+            "ISBN",
+            isbns[index],
             books[index].getISBN()
         );
 
         failedChecks += showCheck(
-            "Availability", "Available",
+            "Availability",
+            "Available",
             valueAfterLabel(details, "Availability")
         );
 
+        // Verify the actual stored date using the new getter.
         failedChecks += showCheck(
-            "DateAdd", datesAdded[index],
-            "not accessible"
+            "DateAdd",
+            datesAdded[index],
+            books[index].getDateAdd()
         );
     }
 
@@ -266,6 +259,7 @@ int main() {
 
     Book invalidBooks[TEST_BOOK_COUNT];
 
+    // Initialise books with valid information first.
     for (int index = 0; index < TEST_BOOK_COUNT; ++index) {
         invalidBooks[index].setBookDetails(
             titles[index],
@@ -277,46 +271,60 @@ int main() {
 
     // Book 1: Empty title.
     invalidBooks[0].setBookDetails(
-        "", authors[0], isbns[0], datesAdded[0]
-    );
-
-    // Book 2: Invalid ISBN.
-    invalidBooks[1].setBookDetails(
-        titles[1], authors[1], "ABC123", datesAdded[1]
-    );
-
-    // Book 3: Invalid date.
-    invalidBooks[2].setBookDetails(
-        titles[2], authors[2], isbns[2], "2024-99-99"
+        "",
+        authors[0],
+        isbns[0],
+        datesAdded[0]
     );
 
     std::string storedTitle = valueAfterLabel(
-        captureBookDetails(invalidBooks[0]), "Title"
+        captureBookDetails(invalidBooks[0]),
+        "Title"
     );
 
-    bool titleRejected = storedTitle != "";
+    bool titleRejected = storedTitle == titles[0];
 
     test2Failures += showInvalidCheck(
         "Book 1 Title",
         "\"\"",
-        titleRejected ? "Rejected" : "Accepted",
+        titleRejected ? "Rejected" : "Not rejected",
         titleRejected
     );
 
-    bool isbnRejected = invalidBooks[1].getISBN() != "ABC123";
+    // Book 2: Invalid ISBN.
+    invalidBooks[1].setBookDetails(
+        titles[1],
+        authors[1],
+        "ABC123",
+        datesAdded[1]
+    );
+
+    bool isbnRejected =
+        invalidBooks[1].getISBN() == isbns[1];
 
     test2Failures += showInvalidCheck(
         "Book 2 ISBN",
         "ABC123",
-        isbnRejected ? "Rejected" : "Accepted",
+        isbnRejected ? "Rejected" : "Not rejected",
         isbnRejected
     );
+
+    // Book 3: Invalid date.
+    invalidBooks[2].setBookDetails(
+        titles[2],
+        authors[2],
+        isbns[2],
+        "2024-99-99"
+    );
+
+    bool dateRejected =
+        invalidBooks[2].getDateAdd() == datesAdded[2];
 
     test2Failures += showInvalidCheck(
         "Book 3 DateAdd",
         "2024-99-99",
-        "not accessible",
-        false
+        dateRejected ? "Rejected" : "Not rejected",
+        dateRejected
     );
 
     std::cout << "Test 2 result: "
