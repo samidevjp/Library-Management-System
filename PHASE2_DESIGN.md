@@ -1,7 +1,6 @@
 # Phase 2 Design
 
-This document updates the library design for phase 2.
-The current C++ program is not changed yet. This file only describes the new design.
+This file only describes the new design for phase 2.
 
 The library will manage two types of books:
 
@@ -130,7 +129,3 @@ Merge Sort divides the list into smaller lists, sorts those lists, and then merg
 ## Recommendation
 
 Use **Merge Sort** when the library grows and holds a large number of books.
-
-Bubble Sort and Insertion Sort are easier to read, but they become slow as the list gets larger. Merge Sort stays fast for a large catalogue. The extra memory is a fair cost for a larger library.
-
-The phase 1 program can keep Bubble Sort while it only stores five books. A future version should change `sortBookData()` to Merge Sort.
